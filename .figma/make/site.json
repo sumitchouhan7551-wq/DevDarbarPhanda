@@ -1,0 +1,17 @@
+{
+  "title": "devdarvarphanda",
+  "description": "Explore the spiritual heritage of Devnarayan Bhagwan and Phanda village through a beautifully designed, mobile-responsive website featuring temple history, events, and galleries.",
+  "robots": {
+    "index": false
+  },
+  "icons": {
+    "icon": "/.figma/make/favicon.png"
+  },
+  "openGraph": {
+    "image": "/.figma/make/social-image.png"
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
