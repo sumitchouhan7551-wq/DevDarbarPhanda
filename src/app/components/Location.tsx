@@ -90,16 +90,16 @@ export function Location() {
           >
             <div className="rounded-xl overflow-hidden shadow-2xl">
               {/* Google Maps Embed - Using a general location for  temple */}
-              <iframe
-                src="https://www.google.com/maps/place/Devnarayan+Temple/@23.2255302,77.2080961,106m/data=!3m1!1e3!4m15!1m8!3m7!1s0x397c5fe505903569:0x17126472db2651c8!2sPhanda+Kala,+Madhya+Pradesh+462030!3b1!8m2!3d23.2280252!4d77.2088987!16s%2Fg%2F11c3n_lrp5!3m5!1s0x397c5f57a8aad4d3:0x484961283c0d8cfe!8m2!3d23.2253548!4d77.2090148!16s%2Fg%2F11zjcmxx4t?hl=en&entry=ttu&g_ep=EgoyMDI2MTIwNi4wIKXMDSoASAFQAw%3D%3D"
-                width="100%"
-                height="500"
-                style={{ border: 0 }}
-                allowFullScreen
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                title="देवनारायण मंदिर फंदा स्थान"
-              />
+             <iframe
+  src="https://maps.google.com/maps?q=Devnarayan+Temple,+Phanda+Kala,+Madhya+Pradesh+462030&ll=23.2253548,77.2090148&t=k&z=19&hl=en&output=embed"
+  width="100%"
+  height="500"
+  style={{ border: 0 }}
+  allowFullScreen
+  loading="lazy"
+  referrerPolicy="no-referrer-when-downgrade"
+  title="देवनारायण मंदिर फंदा स्थान"
+/>
             </div>
 
             <motion.div
