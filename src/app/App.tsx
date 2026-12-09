@@ -7,6 +7,7 @@ import { Gallery } from './components/Gallery';
 import { Location } from './components/Location';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
+import { Chatbot } from './components/Chatbot';
 
 export default function App() {
   return (
@@ -22,6 +23,7 @@ export default function App() {
         <Contact />
       </main>
       <Footer />
+      <Chatbot />
     </div>
   );
 }
