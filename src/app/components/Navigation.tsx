@@ -3,7 +3,7 @@ import { Menu, X, Languages } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useLang } from '../i18n';
 
-export function Navigation() {
+export function Navigation() { 
   const [isScrolled, setIsScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const { t, toggle, lang } = useLang();
