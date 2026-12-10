@@ -1,27 +1,30 @@
 import { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router';
 import { MessageCircle, X, Send, ArrowRight, ExternalLink } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { aartiSchedule, upcomingEvents, type Bi } from '../data';
+import { aartiSchedule, type Bi } from '../data';
+import { useUpcomingEvents } from '../useEvents';
 import { useLang, type Lang } from '../i18n';
 
 type Action = { label: Bi; id?: string; href?: string };
 type Reply = { text: string; actions?: Action[] };
 type Msg = { from: 'bot' | 'user'; text: string; actions?: Action[]; lang: Lang };
+type Ev = { title: Bi; place: Bi; date: string };
 
 const MAPS = 'https://maps.app.goo.gl/j3Fm6bqbEneb9dia7';
 const PHONE = '+91 93998 63108';
 
 const pick = (lang: Lang, hi: string, en: string) => (lang === 'hi' ? hi : en);
 
-function nextEvent() {
+function nextEvent(events: Ev[]) {
   const now = Date.now();
-  return upcomingEvents
+  return events
     .map((e) => ({ ...e, ts: new Date(e.date).getTime() }))
     .filter((e) => e.ts > now)
     .sort((a, b) => a.ts - b.ts)[0];
 }
 
-type Intent = { keys: string[]; weight?: number; answer: (lang: Lang) => Reply };
+type Intent = { keys: string[]; weight?: number; answer: (lang: Lang, events: Ev[]) => Reply };
 
 const intents: Intent[] = [
   {
@@ -48,8 +51,8 @@ const intents: Intent[] = [
     answer: (l) => ({
       text: pick(
         l,
-        'श्री देवनारायण जी की पूरी आरती "आरती" सेक्शन में "आरती पढ़ें" बटन पर उपलब्ध है।',
-        'The full Aarti of Shri Devnarayan Ji is in the Aarti section, under the "Read the aarti" button.',
+        'श्री देवनारायण जी की पूरी आरती "आरती" पेज पर उपलब्ध है।',
+        'The full Aarti of Shri Devnarayan Ji is available on the Aarti page.',
       ),
       actions: [{ label: { hi: 'आरती खोलें', en: 'Open Aarti' }, id: 'aarti' }],
     }),
@@ -64,7 +67,7 @@ const intents: Intent[] = [
       ),
       actions: [
         { label: { hi: 'Google Maps खोलें', en: 'Open Google Maps' }, href: MAPS },
-        { label: { hi: 'स्थान सेक्शन', en: 'Location section' }, id: 'location' },
+        { label: { hi: 'स्थान पेज', en: 'Location page' }, id: 'location' },
       ],
     }),
   },
@@ -73,19 +76,19 @@ const intents: Intent[] = [
     answer: (l) => ({
       text: pick(
         l,
-        `फोन: ${PHONE}, +91 79744 67551\nईमेल और WhatsApp ग्रुप का लिंक "संपर्क" सेक्शन में है।`,
-        `Phone: ${PHONE}, +91 79744 67551\nThe email and WhatsApp group link are in the Contact section.`,
+        `फोन: ${PHONE}, +91 79744 67551\nईमेल और WhatsApp ग्रुप का लिंक "संपर्क" पेज पर है।`,
+        `Phone: ${PHONE}, +91 79744 67551\nThe email and WhatsApp group link are on the Contact page.`,
       ),
       actions: [
         { label: { hi: 'अभी कॉल करें', en: 'Call now' }, href: 'tel:+919399863108' },
-        { label: { hi: 'संपर्क सेक्शन', en: 'Contact section' }, id: 'contact' },
+        { label: { hi: 'संपर्क पेज', en: 'Contact page' }, id: 'contact' },
       ],
     }),
   },
   {
     keys: ['आगामी', 'अगला', 'अगले', 'upcoming', 'next', 'countdown', 'आयोजन', 'कार्यक्रम', 'महोत्सव', 'event', 'events', 'festival'],
-    answer: (l) => {
-      const e = nextEvent();
+    answer: (l, events) => {
+      const e = nextEvent(events);
       if (!e) {
         return {
           text: pick(
@@ -93,7 +96,7 @@ const intents: Intent[] = [
             'अभी कोई आगामी आयोजन घोषित नहीं है। नई जानकारी के लिए WhatsApp ग्रुप से जुड़ें।',
             'No upcoming event has been announced yet. Join the WhatsApp group for updates.',
           ),
-          actions: [{ label: { hi: 'संपर्क सेक्शन', en: 'Contact section' }, id: 'contact' }],
+          actions: [{ label: { hi: 'संपर्क पेज', en: 'Contact page' }, id: 'contact' }],
         };
       }
       const date = new Date(e.date).toLocaleDateString(l === 'hi' ? 'hi-IN' : 'en-IN', {
@@ -126,7 +129,7 @@ const intents: Intent[] = [
         'मंदिर का निर्माण श्री राजमल सिंह चौहान एवं परिवार (बाखुल वाले) ने कराया, जिसमें सागर सिंह चौहान की मुख्य भूमिका रही।',
         'The temple was built by Shri Rajmal Singh Chouhan and family (Bakhul wale), with Sagar Singh Chouhan playing the main role.',
       ),
-      actions: [{ label: { hi: 'मंदिर सेक्शन', en: 'Temple section' }, id: 'temple' }],
+      actions: [{ label: { hi: 'मंदिर पेज', en: 'Temple page' }, id: 'temple' }],
     }),
   },
   {
@@ -134,8 +137,8 @@ const intents: Intent[] = [
     answer: (l) => ({
       text: pick(
         l,
-        'भगवान देवनारायण के इतिहास के लिए "इतिहास" सेक्शन और मंदिर के इतिहास के लिए "मंदिर" सेक्शन देखें।',
-        "See the History section for Bhagwan Devnarayan's story and the Temple section for the temple's history.",
+        'भगवान देवनारायण के इतिहास के लिए "इतिहास" पेज और मंदिर के इतिहास के लिए "मंदिर" पेज देखें।',
+        "See the History page for Bhagwan Devnarayan's story and the Temple page for the temple's history.",
       ),
       actions: [
         { label: { hi: 'देवनारायण इतिहास', en: 'Devnarayan history' }, id: 'history' },
@@ -151,7 +154,7 @@ const intents: Intent[] = [
         'देवनारायण भगवान राजस्थान और मध्य प्रदेश में पूजे जाने वाले लोक देवता हैं, जिन्हें भगवान विष्णु का अवतार माना जाता है।',
         'Devnarayan Bhagwan is a folk deity worshipped in Rajasthan and Madhya Pradesh, regarded as an avatar of Lord Vishnu.',
       ),
-      actions: [{ label: { hi: 'परिचय सेक्शन', en: 'About section' }, id: 'about' }],
+      actions: [{ label: { hi: 'परिचय पेज', en: 'About page' }, id: 'about' }],
     }),
   },
   {
@@ -159,10 +162,10 @@ const intents: Intent[] = [
     answer: (l) => ({
       text: pick(
         l,
-        'आज की तिथि, पक्ष, वार और नक्षत्र "आज का पंचांग" कार्ड में देखें।',
-        "See today's tithi, paksha, vaar and nakshatra in the Today's Panchang card.",
+        'आज की तिथि, पक्ष, वार और नक्षत्र "पंचांग" पेज पर देखें।',
+        "See today's tithi, paksha, vaar and nakshatra on the Panchang page.",
       ),
-      actions: [{ label: { hi: 'पंचांग देखें', en: 'View Panchang' }, id: 'highlights' }],
+      actions: [{ label: { hi: 'पंचांग देखें', en: 'View Panchang' }, id: 'panchang' }],
     }),
   },
   {
@@ -198,7 +201,7 @@ function score(q: string, tokens: string[], keys: string[]) {
   return s;
 }
 
-function getReply(input: string, lang: Lang): Reply {
+function getReply(input: string, lang: Lang, events: Ev[]): Reply {
   const q = input.toLowerCase();
   const tokens = q.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 
@@ -212,7 +215,7 @@ function getReply(input: string, lang: Lang): Reply {
     }
   }
 
-  if (best) return best.answer(lang);
+  if (best) return best.answer(lang, events);
   return {
     text: pick(
       lang,
@@ -222,8 +225,23 @@ function getReply(input: string, lang: Lang): Reply {
   };
 }
 
+// chatbot action ids -> page routes
+const routes: Record<string, string> = {
+  aarti: '/aarti',
+  location: '/location',
+  contact: '/contact',
+  temple: '/temple',
+  history: '/history',
+  about: '/about',
+  events: '/events',
+  panchang: '/panchang',
+  highlights: '/',
+};
+
 export function Chatbot() {
   const { t, lang } = useLang();
+  const navigate = useNavigate();
+  const events = useUpcomingEvents();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
   const [msgs, setMsgs] = useState<Msg[]>([]);
@@ -246,7 +264,7 @@ export function Chatbot() {
     if (!v) return;
     // reply in the language the person typed in; fall back to the site language
     const replyLang: Lang = isDevanagari(v) ? 'hi' : /[a-z]/i.test(v) ? 'en' : lang;
-    const r = getReply(v, replyLang);
+    const r = getReply(v, replyLang, events);
     setMsgs((m) => [
       ...m,
       { from: 'user', text: v, lang: replyLang },
@@ -257,7 +275,7 @@ export function Chatbot() {
 
   const goTo = (id: string) => {
     setOpen(false);
-    setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 150);
+    navigate(routes[id] ?? '/');
   };
 
   const actionClass =
