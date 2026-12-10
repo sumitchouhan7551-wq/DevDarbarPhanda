@@ -8,9 +8,9 @@ import { ShareButtons } from './ShareButtons';
 
 const icons = [Sunrise, Sun, Sunset, Moon];
 
-export function Aarti() {
-  const { t, lang } = useLang();
-  const [showText, setShowText] = useState(false);
+export function Aarti({ defaultOpen = false }: { defaultOpen?: boolean }) {
+  ...
+  const [showText, setShowText] = useState(defaultOpen);
 
   return (
     <section id="aarti" className="py-20 bg-gradient-to-b from-white to-orange-50">
