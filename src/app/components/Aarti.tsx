@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Sunrise, Sun, Sunset, Moon, BookOpen, ChevronUp } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
@@ -9,7 +8,7 @@ import { ShareButtons } from './ShareButtons';
 const icons = [Sunrise, Sun, Sunset, Moon];
 
 export function Aarti({ defaultOpen = false }: { defaultOpen?: boolean }) {
-  ...
+  const { t, lang } = useLang();
   const [showText, setShowText] = useState(defaultOpen);
 
   return (
@@ -21,7 +20,6 @@ export function Aarti({ defaultOpen = false }: { defaultOpen?: boolean }) {
           <p className="text-xl text-gray-600">{t('दैनिक आरती का समय और आरती पाठ', 'Daily aarti timings and the aarti text')}</p>
         </div>
 
-        {/* Timings */}
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
           {aartiSchedule.map((a, i) => {
             const Icon = icons[i % icons.length];
@@ -45,7 +43,6 @@ export function Aarti({ defaultOpen = false }: { defaultOpen?: boolean }) {
           })}
         </div>
 
-        {/* Aarti text */}
         <div className="max-w-3xl mx-auto">
           <button
             type="button"
