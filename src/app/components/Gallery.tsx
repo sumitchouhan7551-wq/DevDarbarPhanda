@@ -1,10 +1,44 @@
-import { useState } from 'react';
+import { useState, useEffect, type MouseEvent } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { Heart } from 'lucide-react';
+import { collection, doc, onSnapshot, updateDoc, setDoc, increment } from 'firebase/firestore';
+import { db } from '../firebase';
 import { Lightbox } from './Lightbox';
 
 export function Gallery() {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
+
+  // ⬇️ PASTE YOUR LIKES CODE HERE ⬇️
+  const [likes, setLikes] = useState<Record<string, number>>({});
+  const [mine, setMine] = useState<string[]>(() => {
+    try { return JSON.parse(localStorage.getItem('likedPhotos') || '[]'); } catch { return []; }
+  });
+
+  useEffect(
+    () =>
+      onSnapshot(collection(db, 'likes'), (snap) => {
+        const m: Record<string, number> = {};
+        snap.forEach((d) => (m[d.id] = d.data().count));
+        setLikes(m);
+      }, () => {}),
+    [],
+  );
+
+  const like = async (e: MouseEvent, i: number) => {
+    e.stopPropagation(); // don't open the lightbox
+    const id = `p${i}`;
+    if (mine.includes(id)) return;
+    const next = [...mine, id];
+    setMine(next);
+    try { localStorage.setItem('likedPhotos', JSON.stringify(next)); } catch {}
+    const ref = doc(db, 'likes', id);
+    try { await updateDoc(ref, { count: increment(1) }); }
+    catch { await setDoc(ref, { count: 1 }); }
+  };
+  // ⬆️ END ⬆️
+
+
 
   const galleryImages = [
     'https://i.postimg.cc/DZsyYbhV/IMG_20251230_121935588.jpg',
@@ -81,11 +115,28 @@ export function Gallery() {
               className="relative overflow-hidden rounded-lg shadow-lg cursor-pointer group aspect-square"
               onClick={() => openLightbox(index)}
             >
-              <img
-                src={img}
-                alt={`गैलरी फोटो ${index + 1}`}
-                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
-              />
+          <img
+  src={img}
+  alt={`गैलरी फोटो ${index + 1}`}
+  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+/>
+
+{/* ⬇️ LIKE BUTTON ⬇️ */}
+<button
+  type="button"
+  onClick={(e) => like(e, index)}
+  aria-label="Like photo"
+  className="absolute top-2 right-2 z-10 bg-white/90 rounded-full px-2.5 py-1 text-sm flex items-center gap-1 shadow"
+>
+  <Heart
+    size={16}
+    className={mine.includes(`p${index}`) ? 'fill-red-500 text-red-500' : 'text-gray-600'}
+  />
+  {likes[`p${index}`] ?? 0}
+</button>
+{/* ⬆️ END ⬆️ */}
+
+
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-center pb-4">
                 <span className="text-white text-sm font-medium">क्लिक करके देखें</span>
               </div>
